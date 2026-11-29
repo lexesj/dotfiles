@@ -7,6 +7,8 @@
 {{- $s = setValueAtPath "tui" "fullscreen" $s -}}
 {{- /* No PR attribution footer. */ -}}
 {{- $s = setValueAtPath "attribution.pr" "" $s -}}
+{{- /* Let the auto mode classifier approve routine actions instead of prompting. */ -}}
+{{- $s = setValueAtPath "permissions.defaultMode" "auto" $s -}}
 {{- if has .profile (list "work" "devbox") -}}
 {{-   $s = setValueAtPath "env" (dict "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS" "1") $s -}}
 {{- else -}}
