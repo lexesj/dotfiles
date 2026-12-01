@@ -1,6 +1,6 @@
 ---
 name: create-gh-pr
-description: Draft or create a Mint pull request from the current branch, linking relevant Jira tickets and the teams that own the changed files. Use when the user asks to generate, draft, or create a PR or PR description.
+description: Draft or create a Mint pull request from the current branch, linking relevant Jira tickets and, when asked, cc'ing the teams that own the changed files. Use when the user asks to generate, draft, or create a PR or PR description.
 ---
 
 # Create GitHub PR
@@ -14,6 +14,7 @@ Use the current Mint branch and its PR template to prepare a draft pull request.
 - If the user asks to generate or draft a description, present the title and body and stop. If the user asks to create a PR, create the draft PR after preparing its title and body; do not require a second approval for the same request.
 - Keep every section of the PR description brief and high level. Reviewers can read the diff, so describe behavior and outcome in plain language: do not name files, functions, classes, or flags, do not walk through implementation steps, and do not use bullet lists in Summary or Test plan.
 - Do not add an LLM disclaimer.
+- Do not cc codeowner teams unless the user explicitly asks for it. By default, remove the template's `cc @stripe-internal/` line from the body and skip the codeowner lookup.
 
 ## Steps
 
@@ -35,9 +36,9 @@ Resolve the Mint root with `MINT_ROOT="$(dirname "$(mint-path-resolver)")"` when
   - If the branch or commits mention a project key, also search: `project = <KEY> AND (assignee = <username> OR reporter = <username>) AND status != Done AND issuetype != Epic ORDER BY updated DESC`
 - Link only tickets relevant to the actual changes. Search epics only if no relevant non-epic ticket is found.
 
-### 3. Determine the codeowner teams
+### 3. Determine the codeowner teams (only when asked to cc)
 
-For each changed file, find its nearest `metadata.yaml` and resolve its code review group:
+Skip this step unless the user explicitly asks to cc the owning teams. When they do, for each changed file, find its nearest `metadata.yaml` and resolve its code review group:
 
 - With modern `ownership` metadata, use the last matching exact-path `ownership.file_overrides` entry (paths are relative to the metadata directory), or `ownership.project` if none matches. Look up the effective project in `$MINT_ROOT/pay-server/lib/project/project.yaml`, resolving YAML inheritance, and use its `code_review.auto_assign_reviews` groups.
 - With legacy metadata, use `assignees` from the last matching `review_requirements` entry; use its `reviewers` only if `assignees` is absent. The `responsible_team` field identifies the accountable team, not necessarily its code review group.
@@ -61,7 +62,7 @@ Use `$MINT_ROOT/.github/PULL_REQUEST_TEMPLATE.md` as the scaffold. Read its HTML
 
 - Test plan: reconstruct validation from the diff and available test results, even if this session did not make the changes. Keep the template checkboxes, then write at most 2-3 sentences naming the relevant tests and edge cases plus any essential manual check; do not restate routine CI status. Tick a box when relevant assertions and a passing test job support it (individual test logs are not required), and never claim an unverified run. Leave a box unchecked only for a specific gap, and name it. Remove the boxes only when the change genuinely cannot be tested, and say why.
 - Rollout/revert plan: describe manual steps, how to recognize success, monitoring, and any rollback steps or limits. Keep `Safe to revert.` only when the evidence supports it.
-- Reviewers: fill in the `cc @stripe-internal/` line where the template places it. Do not add an `r?` line.
+- Reviewers: by default, remove the template's `cc @stripe-internal/` line. Only when the user explicitly asks to cc, fill it in where the template places it using the groups from step 3. Do not add an `r?` line.
 - Use relevant past PRs as a reference for tone and level of detail when available.
 
 ### 5. Create the PR when requested
