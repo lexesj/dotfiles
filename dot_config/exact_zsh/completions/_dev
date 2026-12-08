@@ -16,7 +16,12 @@ __dev_names() {
 				| select($status == "" or .status == $status)
 				| "\(.name):\(.status)  \((.current_working_copies // []) | map(select(.repo == "mint")) | .[0].branch // "-")"'
 	)"})
-	_describe -t devboxes devbox boxes "$@"
+
+	# Skip names already on the line (e.g. `dev delete a b <tab>`). Patterns
+	# are quoted with (b) so they match literally.
+	local -a used
+	used=(${(b)words[2,CURRENT-1]} ${(b)words[CURRENT+1,-1]})
+	_describe -t devboxes devbox boxes "$@" -F used
 }
 
 # _arguments calls actions with compadd args (e.g. -M matchers) inserted before
