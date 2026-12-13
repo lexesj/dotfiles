@@ -1,0 +1,98 @@
+# vim: set ft=zsh :
+
+# Keep the Mac awake (no system/display sleep, so no auto-lock) until Ctrl-C,
+# for a duration, or until a clock time.
+
+local usage
+usage=$(
+	cat <<'USAGE'
+Usage: afk [[for] <duration> | [until] <time>]
+
+Keeps the display awake (no sleep, no auto-lock). Ctrl-C to stop early.
+
+Examples:
+  afk                 until Ctrl-C
+  afk 45              45 minutes (a bare number is minutes)
+  afk 1h30m           units: d, h, m, s (also hr, hours, min, mins, sec...)
+  afk for 2 hours     spaces and "for" are fine
+  afk until 17:30     until a clock time (tomorrow if already past)
+  afk 5pm             also 9am, 5:15pm
+USAGE
+)
+
+if [[ "$1" == (-h|--help) ]]; then
+	echo "$usage"
+	return 0
+fi
+
+# Join args and lowercase so "for 1h 30m" and "until 5 PM" both parse.
+local spec="${(L)${(j::)@}}"
+spec="${spec#for}"
+spec="${spec#until}"
+
+local -i now seconds=0
+now=$(date +%s)
+
+if [[ -z "$spec" ]]; then
+	seconds=0
+elif [[ "$spec" =~ '^[0-9]+$' ]]; then
+	seconds=$((spec * 60))
+elif [[ "$spec" =~ '^([0-9]{1,2})(:([0-9]{2}))?(am|pm)?$' && -n "$match[2]$match[4]" ]]; then
+	local -i hour=$match[1] minute=${match[3]:-0} target
+	local ampm=$match[4]
+	if [[ -n "$ampm" ]]; then
+		if ((hour < 1 || hour > 12)); then
+			echo "afk: invalid time '$spec'" >&2
+			return 1
+		fi
+		((hour %= 12))
+		[[ "$ampm" == pm ]] && ((hour += 12))
+	fi
+	if ((hour > 23 || minute > 59)); then
+		echo "afk: invalid time '$spec'" >&2
+		return 1
+	fi
+	target=$(date -j -f '%H:%M:%S' "$hour:$minute:00" +%s) || return 1
+	((target <= now)) && ((target += 86400))
+	seconds=$((target - now))
+elif [[ "$spec" =~ '^([0-9]+[a-z]+)+$' ]]; then
+	local rest="$spec"
+	local -i amount
+	while [[ "$rest" =~ '^([0-9]+)([a-z]+)(.*)$' ]]; do
+		amount=$match[1]
+		rest=$match[3]
+		case "$match[2]" in
+		d | day | days) ((seconds += amount * 86400)) ;;
+		h | hr | hrs | hour | hours) ((seconds += amount * 3600)) ;;
+		m | min | mins | minute | minutes) ((seconds += amount * 60)) ;;
+		s | sec | secs | second | seconds) ((seconds += amount)) ;;
+		*)
+			echo "afk: unknown unit '$match[2]' in '$spec'" >&2
+			return 1
+			;;
+		esac
+	done
+else
+	echo "afk: can't parse '$*'" >&2
+	echo "$usage" >&2
+	return 1
+fi
+
+if ((seconds == 0)); then
+	if [[ -n "$spec" ]]; then
+		echo "afk: duration must be more than zero" >&2
+		return 1
+	fi
+	echo "Staying awake until Ctrl-C."
+	caffeinate -dimsu
+	return
+fi
+
+local pretty=""
+((seconds >= 86400)) && pretty+="$((seconds / 86400))d"
+((seconds % 86400 >= 3600)) && pretty+="$((seconds % 86400 / 3600))h"
+((seconds % 3600 >= 60)) && pretty+="$((seconds % 3600 / 60))m"
+((seconds < 3600 && seconds % 60)) && pretty+="$((seconds % 60))s"
+
+echo "Staying awake for $pretty, until $(date -r $((now + seconds)) '+%a %H:%M'). Ctrl-C to stop early."
+caffeinate -dimsu -t $seconds
