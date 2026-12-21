@@ -24,6 +24,8 @@ Remove-Variable IsAdmin
 Import-Module PSReadLine
 Set-PSReadLineOption -EditMode Vi
 Set-PSReadLineKeyHandler -Key Ctrl+d -Function ViExit
+# Windows sends Ctrl+[ as its own key (Oem4), not as Escape, so bind it explicitly.
+Set-PSReadLineKeyHandler -Chord Ctrl+Oem4 -Function ViCommandMode -ViMode Insert
 
 # fzf: Ctrl+T for files, Ctrl+R for history.
 Import-Module PSFzf
