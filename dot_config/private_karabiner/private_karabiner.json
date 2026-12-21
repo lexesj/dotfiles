@@ -4,7 +4,7 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Windows App and Moonlight: swap left Command and left Option",
+                        "description": "Windows App and Moonlight remote sessions: swap left Command and left Option",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -14,6 +14,41 @@
                                             "^com\\.moonlight-stream\\.Moonlight$"
                                         ],
                                         "type": "frontmost_application_if"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": ""
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Windows App"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Connection Centre"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Favourites"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Devices"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Apps"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Moonlight"
                                     }
                                 ],
                                 "from": {
@@ -31,6 +66,41 @@
                                             "^com\\.moonlight-stream\\.Moonlight$"
                                         ],
                                         "type": "frontmost_application_if"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": ""
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Windows App"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Connection Centre"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Favourites"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Devices"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Apps"
+                                    },
+                                    {
+                                        "name": "accessibility.focused_ui_element.window_title_string",
+                                        "type": "variable_unless",
+                                        "value": "Moonlight"
                                     }
                                 ],
                                 "from": {
