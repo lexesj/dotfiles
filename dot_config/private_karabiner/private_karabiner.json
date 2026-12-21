@@ -4,12 +4,15 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Windows App: swap left Command and left Option",
+                        "description": "Windows App and Moonlight: swap left Command and left Option",
                         "manipulators": [
                             {
                                 "conditions": [
                                     {
-                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "bundle_identifiers": [
+                                            "^com\\.microsoft\\.rdc\\.macos$",
+                                            "^com\\.moonlight-stream\\.Moonlight$"
+                                        ],
                                         "type": "frontmost_application_if"
                                     }
                                 ],
@@ -23,7 +26,10 @@
                             {
                                 "conditions": [
                                     {
-                                        "bundle_identifiers": ["^com\\.microsoft\\.rdc\\.macos$"],
+                                        "bundle_identifiers": [
+                                            "^com\\.microsoft\\.rdc\\.macos$",
+                                            "^com\\.moonlight-stream\\.Moonlight$"
+                                        ],
                                         "type": "frontmost_application_if"
                                     }
                                 ],
