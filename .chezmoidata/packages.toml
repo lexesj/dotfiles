@@ -51,7 +51,6 @@ winget = [
     "7zip.7zip",
     "ajeetdsouza.zoxide",
     "Anthropic.Claude",
-    "Anthropic.ClaudeCode",
     "Bitwarden.Bitwarden",
     "DEVCOM.JetBrainsMonoNerdFont",
     "Discord.Discord",
