@@ -22,10 +22,10 @@ personal = ["cloudflared", "mise", "ncdu", "tlrc"]
 [packages.cask]
 common = ["ghostty", "raycast", "scroll-reverser"]
 personal = [
+    "claude",
     "codex",
     "firefox",
     "google-chrome",
-    "google-gemini",
     "karabiner-elements",
     "nordvpn",
     "orbstack",
@@ -50,6 +50,7 @@ server = ["build-essential", "ncdu", "tealdeer", "zsh"]
 winget = [
     "7zip.7zip",
     "ajeetdsouza.zoxide",
+    "Anthropic.Claude",
     "Anthropic.ClaudeCode",
     "Bitwarden.Bitwarden",
     "DEVCOM.JetBrainsMonoNerdFont",
