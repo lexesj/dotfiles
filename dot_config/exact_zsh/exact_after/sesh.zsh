@@ -1,14 +1,8 @@
 if command -v sesh &>/dev/null; then
 	function sesh-sessions() {
-		{
-			exec </dev/tty
-			exec <&1
-			local session
-			session=$(sesh list --tmux --config --zoxide --hide-duplicates | fzf --height 40% --reverse --border-label ' sesh ' --border --prompt '⚡  ')
-			zle reset-prompt >/dev/null 2>&1 || true
-			[[ -z "$session" ]] && return
-			sesh connect $session
-		}
+		# ZLE/readline can leave stdin detached; tmux needs the real terminal.
+		sesh picker --icons --preview --hide-duplicates <&1
+		zle reset-prompt >/dev/null 2>&1 || true
 	}
 
 	zle -N sesh-sessions
